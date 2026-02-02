@@ -11,7 +11,8 @@ class UserRepository:
 
     def get_by_telegram_id(self, telegram_id: int):
         """Поиск пользователя по telegram_id"""
-        return self.session.query(User).filter(User.telegram_id == telegram_id).first()
+        return self.session.query(User).filter(
+            User.telegram_id == telegram_id).first()
 
     def create(self, telegram_id: int):
         """Создание нового пользователя"""
@@ -50,7 +51,8 @@ class WordRepository:
             return new_word
         except Exception as e:
             self.session.rollback()
-            logger.error(f"Ошибка репозитория при добавлении персонального слова {e}")
+            logger.error(
+                f"Ошибка репозитория при добавлении персонального слова {e}")
             return None
 
     def get_all_common_words(self):
@@ -59,7 +61,8 @@ class WordRepository:
 
     def get_user_personal_words(self, user_id: int):
         """Получение персонального слова конкретного пользователя"""
-        return self.session.query(UserWord).filter(UserWord.user_id == user_id).all()
+        return self.session.query(UserWord).filter(
+            UserWord.user_id == user_id).all()
 
     def get_words_for_user(self, user_id: int):
         """Получение всех слов для пользователя"""

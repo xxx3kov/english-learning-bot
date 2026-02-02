@@ -36,5 +36,7 @@ class UserWord(Base):
     target_word = sq.Column(sq.String(50), nullable=False, unique=True)
     translate_word = sq.Column(sq.String(50), nullable=False, unique=True)
     user_id = sq.Column(
-        sq.Integer, sq.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        sq.Integer,
+        sq.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
     )

@@ -47,13 +47,16 @@ class LearningBot:
         self.bot.message_handler(func=lambda msg: msg.text == Command.QUIZ)(
             self.handle_quiz_start
         )
-        self.bot.message_handler(func=lambda msg: msg.text == Command.MAIN_MENU)(
+        self.bot.message_handler(
+            func=lambda msg: msg.text == Command.MAIN_MENU)(
             self.handle_main_menu
         )
-        self.bot.message_handler(func=lambda msg: msg.text == Command.ADD_WORD)(
+        self.bot.message_handler(
+            func=lambda msg: msg.text == Command.ADD_WORD)(
             self.handle_add_start
         )
-        self.bot.message_handler(func=lambda msg: msg.text == Command.DELETE_WORD)(
+        self.bot.message_handler(
+            func=lambda msg: msg.text == Command.DELETE_WORD)(
             self.handle_delete_start
         )
         self.bot.message_handler(state=AddWordStates.waiting_russian)(
@@ -87,10 +90,13 @@ class LearningBot:
         welcome_text = """Привет! Я бот для изучения английских слов!
 
         Удачи в изучении!
-        
+
         Помощь -> /help"""
         markup = self._create_main_keyboard()
-        self.bot.send_message(message.chat.id, welcome_text, reply_markup=markup)
+        self.bot.send_message(
+            message.chat.id,
+            welcome_text,
+            reply_markup=markup)
 
     def _create_quiz_keyboard(self, options):
         """Создать клавиатуру"""
@@ -106,11 +112,13 @@ class LearningBot:
         """Обработка ответов"""
         telegram_id = message.from_user.id
         user_answer = message.text  # текст кнопки которую нажал пользователь
-        logger.info(f"Получен ответ от пользователя {telegram_id}: '{user_answer}'")
+        logger.info(
+            f"Получен ответ от пользователя {telegram_id}: '{user_answer}'")
         question_data = self.user_questions[telegram_id]["question"]
         correct_answer = question_data["correct_answer"]
         logger.debug(
-            f"Правильный ответ: '{correct_answer}', ответ пользователя: '{user_answer}'"
+            f"Правильный ответ: '{correct_answer}',"
+            f"ответ пользователя: '{user_answer}'"
         )
         # Проверка ответа
         if user_answer == correct_answer:
@@ -139,7 +147,8 @@ class LearningBot:
         user = self.user_service.get_or_create_user(telegram_id)
         question = self.quiz_service.generate_question(user.id)
 
-        self.user_questions[telegram_id] = {"question": question, "user_id": user.id}
+        self.user_questions[telegram_id] = {
+            "question": question, "user_id": user.id}
 
         keyboard = self._create_quiz_keyboard(question["options"])
         self.bot.send_message(
@@ -149,28 +158,33 @@ class LearningBot:
     def handle_add_start(self, message):
         """Начать процесс добавления слова"""
         self.bot.set_state(
-            message.from_user.id, AddWordStates.waiting_russian, message.chat.id
+            message.from_user.id,
+            AddWordStates.waiting_russian, message.chat.id
         )
         self.bot.send_message(message.chat.id, "Введите русское слово:")
 
     def handle_russian_word(self, message):
         """Получить русское слово от пользователя"""
-        with self.bot.retrieve_data(message.from_user.id, message.chat.id) as data:
+        with self.bot.retrieve_data(message.from_user.id,
+                                    message.chat.id) as data:
             data["russian"] = message.text
 
         self.bot.set_state(
-            message.from_user.id, AddWordStates.waiting_english, message.chat.id
+            message.from_user.id,
+            AddWordStates.waiting_english, message.chat.id
         )
 
         self.bot.send_message(
             message.chat.id,
-            f"Русское слово: {message.text}\nТеперь введите английский перевод:",
+            f"Русское слово: {
+                message.text}\nТеперь введите английский перевод:",
         )
 
     def handle_english_word(self, message):
         """Английский перевод"""
         # Получить русское слово
-        with self.bot.retrieve_data(message.from_user.id, message.chat.id) as data:
+        with self.bot.retrieve_data(message.from_user.id,
+                                    message.chat.id) as data:
             russian = data["russian"]
             english = message.text
 
@@ -185,7 +199,8 @@ class LearningBot:
 
             # Завершить состояние
             self.bot.delete_state(message.from_user.id, message.chat.id)
-            logger.debug(f"Состояние FSM очищено для пользователя {telegram_id}")
+            logger.debug(
+                f"Состояние FSM очищено для пользователя {telegram_id}")
 
             # Ответ пользователю, что слово добавлено
             markup = self._create_main_keyboard()
@@ -207,7 +222,7 @@ class LearningBot:
 
         word_list = "\n".join(
             [
-                f"{i+1}. {word.target_word} - {word.translate_word}"
+                f"{i + 1}. {word.target_word} - {word.translate_word}"
                 for i, word in enumerate(user_words)
             ]
         )
@@ -215,7 +230,8 @@ class LearningBot:
             message.from_user.id, DeleteStates.waiting_choice, message.chat.id
         )
         # 3. Сохранить список в состоянии для удаления
-        with self.bot.retrieve_data(message.from_user.id, message.chat.id) as data:
+        with self.bot.retrieve_data(message.from_user.id,
+                                    message.chat.id) as data:
             data["user_words"] = user_words  # список объектов UserWord
 
         self.bot.send_message(
@@ -232,31 +248,36 @@ class LearningBot:
 
             choice = int(message.text) - 1  # номер от пользователя
 
-            with self.bot.retrieve_data(message.from_user.id, message.chat.id) as data:
+            with self.bot.retrieve_data(message.from_user.id,
+                                        message.chat.id) as data:
                 user_words = data["user_words"]
                 if 0 <= choice < len(user_words):
                     word_to_delete = user_words[choice]
 
                     # Удалить слово
                     success = self.word_repo.delete_personal_word(
-                        word_id=word_to_delete.id, user_id=word_to_delete.user_id
+                        word_id=word_to_delete.id,
+                        user_id=word_to_delete.user_id
                     )
                     logger.info(f"Результат удаления: {success}")
 
                     if success:
-                        response = f"✅ Удалено: {word_to_delete.target_word} - {word_to_delete.translate_word}"
+                        response = f"✅ Удалено: {
+                            word_to_delete.target_word} - {
+                            word_to_delete.translate_word}"
                     else:
-                        response = "❌ Ошибка удаления (возможно, слово уже удалено)"
+                        response = "❌ Ошибка удаления (слово уже удалено)"
                 else:
                     response = (
-                        f"❌ Неверный номер. Введите число от 1 до {len(user_words)}"
+                        f"❌ Неверный номер. Введите число от 1 до {
+                            len(user_words)}"
                     )
 
         except ValueError as e:
-            response = f"❌ Пожалуйста, введите номер слова (число)."
+            response = "❌ Пожалуйста, введите номер слова (число)."
             logger.error(f"Удаление слов. Ошибка ввода {e}")
         except Exception as e:
-            response = f"❌ Ой, что-то пошло не так("
+            response = "❌ Ой, что-то пошло не так("
             logger.error(f"Удаление слов. Ошибка {e}")
 
         self.bot.delete_state(message.from_user.id, message.chat.id)
@@ -272,7 +293,9 @@ class LearningBot:
         """Обработка кнопки 'Главное меню'"""
         markup = self._create_main_keyboard()
         self.bot.send_message(
-            message.chat.id, "Главное меню. Выберите действие:", reply_markup=markup
+            message.chat.id,
+            "Главное меню. Выберите действие:",
+            reply_markup=markup
         )
 
     def run(self):
